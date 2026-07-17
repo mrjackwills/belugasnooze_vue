@@ -35,7 +35,6 @@
     "eslint-plugin-vue": "^10.9.2",
     "eslint": "^10.7.0",
     "sass-embedded": "^1.100.0",
-    "sass": "^1.101.0",
     "typescript-eslint": "^8.64.0",
     "typescript": "~6.0.3",
     "unplugin-auto-import": "^21.0.0",

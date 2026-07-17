@@ -9,9 +9,11 @@
 								<span :class='computedFontSize'>{{ item.name }}</span>
 							</div>
 						</v-col>
+
 						<v-col cols='7'>
 							<div class='text-body-large text-right cl' :class='computedColor' @click='showInternalTooltip'>
 								<span class='mono-numbers' :class='computedFontSize'>{{ item.value }}</span>
+
 								<v-tooltip
 									v-model='showInternal'
 									activator='parent'

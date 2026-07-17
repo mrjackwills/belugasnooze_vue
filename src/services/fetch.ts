@@ -7,6 +7,7 @@ function wrap (value: any, _context: ClassMethodDecoratorContext) {
 	const original = value
 	async function wrapped (this: any, ...args: any[]) {
 		try {
+			// eslint-disable-next-line unicorn/no-this-outside-of-class
 			return await original.apply(this, args)
 		} catch (error) {
 			const e = error as Error & { status?: number, data?: unknown }

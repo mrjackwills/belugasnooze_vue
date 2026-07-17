@@ -15,6 +15,7 @@
 					size='small'
 					style='vertical-align: middle;'
 				/>
+
 				<span>signout</span>
 			</v-btn>
 		</v-col>

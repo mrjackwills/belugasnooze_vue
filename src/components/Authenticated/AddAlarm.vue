@@ -26,6 +26,7 @@
 								style='vertical-align: middle;'
 							/>
 						</v-col>
+
 						<v-col :class='expandedAdd ? "" : "text-white"' cols='auto'>
 							{{ buttontext }}
 						</v-col>
@@ -33,6 +34,7 @@
 				</v-btn>
 			</v-col>
 		</v-row>
+
 		<v-expand-transition>
 			<div v-if='expandedAdd' class=''>
 				<v-row class='ma-0 pa-0 justify-center' fill-height>
@@ -48,6 +50,7 @@
 									variant='outlined'
 								/>
 							</v-col>
+
 							<v-col class='ma-0 pa-0' cols='12' md='5'>
 								<v-select
 									v-model='chosenMinute'
@@ -59,6 +62,7 @@
 								/>
 							</v-col>
 						</v-row>
+
 						<v-row class='ma-0 pa-0 align-center justify-space-around' density='compact'>
 							<v-checkbox
 								v-for='i in dayOptions'
@@ -69,6 +73,7 @@
 								:label='i.text'
 								:value='i.value'
 							/>
+
 							<v-col class='' cols='12' sm='auto'>
 								<v-btn
 									v-if='daysSelected.length < 7'
@@ -81,6 +86,7 @@
 								>
 									<span class='text-white'>all</span>
 								</v-btn>
+
 								<v-btn
 									v-else
 									class='elevation-0 text-white'
@@ -95,6 +101,7 @@
 									<span class=''>nil</span>
 								</v-btn>
 							</v-col>
+
 							<v-col class='pa-0 ma-0' cols='12'>
 								<v-expand-transition>
 									<v-row v-if='messagesDays' class='justify-center'>
@@ -107,6 +114,7 @@
 						</v-row>
 					</v-col>
 				</v-row>
+
 				<v-row class='ma-0 pa-0 align-center justify-center'>
 					<v-col class=''>
 						<v-btn
@@ -121,6 +129,7 @@
 							<span class='text-white'>add</span>
 						</v-btn>
 					</v-col>
+
 					<v-col cols='12'>
 						<v-divider />
 					</v-col>

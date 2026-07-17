@@ -8,6 +8,7 @@
 		</v-toolbar-title>
 
 		<StatusRow v-if='authenticated' />
+
 		<v-progress-linear
 			v-if='loading'
 			absolute

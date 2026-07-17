@@ -9,6 +9,7 @@
 								<span :class='computedFontSize'>{{ item.name }}</span>
 							</div>
 						</v-col>
+
 						<v-col class='ma-0 pa-0' cols='7'>
 							<div class='text-body-large text-right' :class='computedColor'>
 								<span class='mono-numbers' :class='computedFontSize'>{{ item.value }}</span>

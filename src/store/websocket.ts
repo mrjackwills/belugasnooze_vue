@@ -1,3 +1,4 @@
+/* eslint-disable unicorn/no-this-outside-of-class */
 import type { IWSToServer } from '@/types'
 import { defineStore } from 'pinia'
 import { ws } from '@/services/ws'
