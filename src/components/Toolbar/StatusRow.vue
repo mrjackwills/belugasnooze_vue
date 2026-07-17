@@ -7,12 +7,16 @@
 						class='text-white font-weight-medium clock-font'
 						:class='[computedFontSize, computedTextColor]'
 					>{{ hourExtractor(piTime) }}</span>
+
 					<span class='text-white font-weight-medium' :class='[computedFontSize, computedTextColor]'>:</span>
+
 					<span
 						class='text-white font-weight-medium clock-font'
 						:class='[computedFontSize, computedTextColor]'
 					>{{ minuteExtractor(piTime) }}</span>
+
 					<span class='text-white font-weight-medium' :class='[computedFontSize, computedTextColor]'>:</span>
+
 					<span
 						class='text-white font-weight-medium clock-font'
 						:class='[computedFontSize, computedTextColor]'

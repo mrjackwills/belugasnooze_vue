@@ -1,3 +1,14 @@
+# <a href='https://github.com/mrjackwills/belugasnooze_vue/releases/tag/v0.3.11'>v0.3.11</a>
+### 2026-07-17
+
+### Chores
++ linting, [3549fca1](https://github.com/mrjackwills/belugasnooze_vue/commit/3549fca11c22b6b40462bdbebabb3fc4859b2180), [09391b38](https://github.com/mrjackwills/belugasnooze_vue/commit/09391b38789593bd3c31add3427b536d04c157e9)
++ dependencies updated, [bfb9ce40](https://github.com/mrjackwills/belugasnooze_vue/commit/bfb9ce4030afee9e7e518a2c3ece711c9362135a), [96dbbb90](https://github.com/mrjackwills/belugasnooze_vue/commit/96dbbb9070e7bc23d0d182fd289e4322c3a84590)
++ .devcontainer updated, [abcb5d52](https://github.com/mrjackwills/belugasnooze_vue/commit/abcb5d524dda32165126905a06c3a5fa5f6158a3)
+
+### Refactors
++ vite.config, [7f2e041e](https://github.com/mrjackwills/belugasnooze_vue/commit/7f2e041eb1c11b66c6ed8d4b920a6efa07030dca)
+
 # <a href='https://github.com/mrjackwills/belugasnooze_vue/releases/tag/v0.3.10'>v0.3.10</a>
 ### 2026-04-23
 

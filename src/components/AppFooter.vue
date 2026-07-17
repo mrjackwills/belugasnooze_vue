@@ -21,6 +21,7 @@
 						<a class='text-body-small' :href rel='noopener noreferrer' target='_blank'>
 							<v-icon class='mr-2' color='black' href='' :icon='mdiGithub' />
 						</a>
+
 						<span class='' @click='buildInfo'>
 							mrjackwills 2021 -
 						</span>

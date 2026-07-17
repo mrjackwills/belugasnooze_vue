@@ -7,6 +7,7 @@
 			<v-col cols='10' md='8'>
 				<v-card transition='fade-transition'>
 					<AppToolbar />
+
 					<v-card-text>
 						<v-fade-transition hide-on-leave>
 							<component

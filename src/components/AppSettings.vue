@@ -18,6 +18,7 @@
 				</v-col>
 			</v-row>
 		</v-col>
+
 		<v-col class='ma-0 pa-0' cols='12'>
 			<v-expand-transition>
 				<section v-if='expandedSettings'>
@@ -28,6 +29,7 @@
 						<PiInfo />
 						<PiRestart />
 					</v-row>
+
 					<SignOut />
 				</section>
 			</v-expand-transition>

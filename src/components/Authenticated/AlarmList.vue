@@ -19,6 +19,7 @@
 									<span>:</span>
 									<span class='clock-font'>{{ zeroPad(item.minute) }}</span>
 								</v-col>
+
 								<v-col class='ma-0 pa-0' cols='auto'>
 									<v-icon
 										:color
@@ -33,6 +34,7 @@
 					</v-fade-transition>
 				</v-col>
 			</v-row>
+
 			<v-row class='mt-2 justify-center' density='compact'>
 				<v-col class='text-center mb-4'>
 					<v-btn
@@ -49,6 +51,7 @@
 							:icon='mdiDeleteSweep'
 							style='vertical-align: middle;'
 						/>
+
 						<span :class='{ "text-white": piOnline }'>delete all</span>
 					</v-btn>
 				</v-col>

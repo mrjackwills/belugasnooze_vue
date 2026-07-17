@@ -8,6 +8,7 @@
 					<AlarmList />
 				</section>
 			</v-expand-transition>
+
 			<AppSettings />
 		</v-col>
 	</v-row>

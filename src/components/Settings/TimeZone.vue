@@ -18,6 +18,7 @@
 				</v-btn>
 			</v-col>
 		</v-row>
+
 		<v-expand-transition>
 			<section v-if='visible'>
 				<v-row class='align-center justify-space-around' density='compact'>
@@ -26,6 +27,7 @@
 						<p v-if='timeZone' class='mt-n3 text-center'>current timezone: {{ timeZone }}</p>
 					</v-col>
 				</v-row>
+
 				<v-form autocomplete='off' method='post' @submit.prevent>
 					<v-row class='align-center justify-space-around' density='compact'>
 						<v-col class='' cols='10' sm='5'>
@@ -39,6 +41,7 @@
 								variant='outlined'
 							/>
 						</v-col>
+
 						<v-col class='' cols='10' sm='5'>
 							<v-select
 								v-model='timeZoneCity'
@@ -54,6 +57,7 @@
 							/>
 						</v-col>
 					</v-row>
+
 					<v-row class='align-center justify-space-around mt-n3' density='compact'>
 						<v-col cols='auto'>
 							<v-row class='justify-space-around' density='compact'>
@@ -79,6 +83,7 @@
 										</span>
 									</v-btn>
 								</v-col>
+
 								<v-col class='' cols='auto'>
 									<v-btn
 										class='elevation-0'
@@ -95,6 +100,7 @@
 											:icon='mdiUpdate'
 											style='vertical-align: middle;'
 										/>
+
 										<span :class='updateColor'>update</span>
 									</v-btn>
 								</v-col>

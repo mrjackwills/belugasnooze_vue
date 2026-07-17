@@ -18,6 +18,7 @@
 				</v-btn>
 			</v-col>
 		</v-row>
+
 		<v-expand-transition>
 			<section v-if='visible'>
 				<PiIp />

@@ -15,10 +15,12 @@
 					small
 					style='vertical-align: middle;'
 				/>
+
 				<span v-if='!expandedReset' class='text-white'>restart server</span>
 				<span v-else class='text-white'>cancel</span>
 			</v-btn>
 		</div>
+
 		<v-expand-transition>
 			<div v-if='expandedReset' class=''>
 				<section>
@@ -27,6 +29,7 @@
 							<span class='text-body-large'>Are you sure you want to restart the application?</span>
 						</v-col>
 					</v-row>
+
 					<v-row class='justify-center ma-0 pa-0' density='compact'>
 						<v-col class='' cols='auto'>
 							<v-btn
