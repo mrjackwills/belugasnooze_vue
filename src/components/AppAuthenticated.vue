@@ -22,7 +22,8 @@ import { snackError } from '@/services/snack'
 import { ws } from '@/services/ws'
 
 onUnmounted(() => {
-	clearAllIntervals()
+	clearTimers()
+	removeHandlers()
 })
 
 const [
@@ -51,18 +52,36 @@ const initCount = ref(0)
 const initTimeout = ref(0)
 const piTimeInterval = ref(0)
 
+let handlersOn: WebSocket | undefined
+
+function onMessage (event: MessageEvent): void {
+	wsDataHandler(parse(event.data, undefined, {
+		protoAction: 'remove',
+		constructorAction: 'remove',
+	}))
+}
+
+function onSocketDown (): void {
+	wsStore.closeWS()
+	userStore.signout()
+}
+
 function addHandlers (): void {
-	ws?.connection?.addEventListener('message', data => {
-		wsDataHandler(parse(data.data, undefined, {
-			protoAction: 'remove',
-			constructorAction: 'remove',
-		}))
-	})
-	send_init()
-	ws?.connection?.addEventListener('close', () => {
-		userStore.signout()
-		wsStore.closeWS()
-	})
+	removeHandlers()
+	const connection = ws.connection
+	if (!connection) return
+	handlersOn = connection
+	connection.addEventListener('message', onMessage)
+	connection.addEventListener('close', onSocketDown)
+	connection.addEventListener('error', onSocketDown)
+}
+
+function removeHandlers (): void {
+	if (!handlersOn) return
+	handlersOn.removeEventListener('message', onMessage)
+	handlersOn.removeEventListener('close', onSocketDown)
+	handlersOn.removeEventListener('error', onSocketDown)
+	handlersOn = undefined
 }
 
 function send_init (): void {
@@ -70,8 +89,9 @@ function send_init (): void {
 	wsStore.send({ name: 'led_status' })
 }
 
-function clearAllIntervals (): void {
+function clearTimers (): void {
 	clearInterval(piTimeInterval.value)
+	clearTimeout(initTimeout.value)
 }
 
 function initCheck (): void {
@@ -163,14 +183,15 @@ function wsDataHandler (message: TWSFromPi): void {
 }
 
 onMounted(() => {
+	addHandlers()
 	initCheck()
 })
 
 watch(ws_connected, i => {
-	if (i) {
-		addHandlers()
-		setPiTime()
-	}
-})
+	if (!i) return
+	addHandlers()
+	send_init()
+	setPiTime()
+}, { immediate: true })
 
 </script>
