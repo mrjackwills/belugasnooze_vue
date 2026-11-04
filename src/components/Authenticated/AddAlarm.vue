@@ -188,20 +188,16 @@ function expandMethod (): void {
 }
 
 function addAlarm (): void {
-	let alarmClash = false
 	if (!chosenHour.value) messagesHour.value = 'You need to select an hour'
 	if (!chosenMinute.value) messagesMinute.value = 'You need to select an minute'
 	if (daysSelected.value.length === 0) messagesDays.value = 'You need to select an day'
 	if (!chosenHour.value || !chosenMinute.value || daysSelected.value.length === 0) return
 
-	const current = alarmStore.get_alarms
-	if (current) {
-		for (const day of daysSelected.value) {
-			const a = current.findIndex(i => i.day === day && i.hour === Number(chosenHour) && i.minute === Number(chosenMinute))
-			if (a !== -1) alarmClash = true
-			break
-		}
-	}
+	const hour = Number(chosenHour.value)
+	const minute = Number(chosenMinute.value)
+	const alarmClash = alarmStore.get_alarms.some(i =>
+		daysSelected.value.includes(i.day) && i.hour === hour && i.minute === minute,
+	)
 	if (alarmClash) {
 		snackError({
 			message: 'An alarm is already set for that time & day',
