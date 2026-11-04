@@ -5,9 +5,7 @@
 				<v-btn
 					class='elevation-0'
 					:color='buttonColor'
-					:dark='expandedAdd'
 					:disabled='loading && piInit || !piOnline && piInit'
-					:outlined='expandedAdd'
 					rounded
 					size='large'
 					:variant='expandedAdd ? "outlined" : "flat"'
@@ -91,7 +89,6 @@
 									v-else
 									class='elevation-0 text-white'
 									color='secondary'
-									dark
 									:disabled='loading'
 									rounded
 									size='small'
