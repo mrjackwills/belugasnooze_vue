@@ -4,6 +4,8 @@ dist
 
 *.favicon
 *.svg
+!src/assets/logo.svg
+!public/img/icons/safari-pinned-tab.svg
 # local env files
 .env
 .env.local
