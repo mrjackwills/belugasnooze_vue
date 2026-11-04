@@ -14,6 +14,7 @@ export function snackSuccess ({
 	snack_store.set_message(message)
 	snack_store.set_timeout(timeout)
 	snack_store.set_visible(true)
+	snack_store.set_sequence(snack_store.sequence + 1)
 }
 
 export function snackError ({
@@ -27,9 +28,12 @@ export function snackError ({
 	snack_store.set_message(message)
 	snack_store.set_timeout(timeout)
 	snack_store.set_visible(true)
+	snack_store.set_sequence(snack_store.sequence + 1)
 }
 
 export function snackReset (): void {
 	const snack_store = snackbarModule()
+	const sequence = snack_store.sequence
 	snack_store.$reset()
+	snack_store.set_sequence(sequence)
 }
