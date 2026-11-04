@@ -5,8 +5,8 @@
 				<v-col class='' cols='8' lg='4'>
 					<v-fade-transition group tag='v-list'>
 						<v-list-item
-							v-for='(item, index) in alarms'
-							:key='index'
+							v-for='item in alarms'
+							:key='item.alarm_id'
 							class='list-item'
 							color='primary'
 							density='compact'
@@ -47,7 +47,6 @@
 						<v-icon
 							class='mr-2'
 							:color='computedColor'
-							dark
 							:icon='mdiDeleteSweep'
 							style='vertical-align: middle;'
 						/>
