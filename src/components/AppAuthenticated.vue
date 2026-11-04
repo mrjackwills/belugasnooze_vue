@@ -135,7 +135,7 @@ function cacheTime (timezone: string): TTimeAndTimeZone {
 		second: 'numeric',
 		hour12: false,
 	}
-	const tempDate = new Intl.DateTimeFormat([], tzOptions)
+	const tempDate = new Intl.DateTimeFormat('en-GB', tzOptions)
 	const formattedDate = tempDate.format(new Date())
 	return {
 		time: {
@@ -151,33 +151,31 @@ const errorGuard = (i: unknown): i is TError => Object.prototype.hasOwnProperty.
 const dataGuard = (i: unknown): i is TData => Object.prototype.hasOwnProperty.call(i, 'data')
 
 function wsDataHandler (message: TWSFromPi): void {
-	init.value = true
-	initCount.value = 0
 	if (errorGuard(message)) {
 		return snackError({ message: message.error.message })
 	}
-	if (dataGuard(message)) {
-		if (message.cache) piStatusStore.set_online(false)
-		else piStatusStore.set_online(true)
-		switch (message.data.name) {
-			case 'status': {
-				const formattedTimeAndTimeZone = cacheTime(message.data.data.time_zone)
-				piStatusStore.set_internalIp(message.data.data.internal_ip)
-				piStatusStore.set_piVersion(message.data.data.version)
-				piStatusStore.set_piAppUptime(message.data.data.uptime_app)
-				piStatusStore.set_piUptime(message.data.data.uptime)
-				piStatusStore.set_time(formattedTimeAndTimeZone.time)
-				piStatusStore.set_timeZone(message.data.data.time_zone)
-				piStatusStore.set_connectedFor(message.data.data.connected_for)
-				setPiTime()
-				piStatusStore.set_init(true)
-				alarmStore.set_alarms(message.data.data.alarms)
-				break
-			}
-			case 'led_status': {
-				lightStore.set_on(message.data.data.status)
-				break
-			}
+	if (!dataGuard(message)) return
+	switch (message.data.name) {
+		case 'status': {
+			init.value = true
+			initCount.value = 0
+			piStatusStore.set_online(!message.cache)
+			const formattedTimeAndTimeZone = cacheTime(message.data.data.time_zone)
+			piStatusStore.set_internalIp(message.data.data.internal_ip)
+			piStatusStore.set_piVersion(message.data.data.version)
+			piStatusStore.set_piAppUptime(message.data.data.uptime_app)
+			piStatusStore.set_piUptime(message.data.data.uptime)
+			piStatusStore.set_time(formattedTimeAndTimeZone.time)
+			piStatusStore.set_timeZone(message.data.data.time_zone)
+			piStatusStore.set_connectedFor(message.data.data.connected_for)
+			setPiTime()
+			piStatusStore.set_init(true)
+			alarmStore.set_alarms(message.data.data.alarms)
+			break
+		}
+		case 'led_status': {
+			lightStore.set_on(message.data.data.status)
+			break
 		}
 	}
 }
