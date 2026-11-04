@@ -229,6 +229,9 @@ const antarcticaZones = [
 	'Rothera',
 	'Syowa',
 	'Vostok',
+]
+
+const arcticZones = [
 	'Longyearbyen',
 ]
 
@@ -387,7 +390,7 @@ const europeZones = [
 	'Stockholm',
 	'Tallinn',
 	'Tirane',
-	'Ulyanovs',
+	'Ulyanovsk',
 	'Uzhgorod',
 	'Vaduz',
 	'Vatican',
@@ -457,6 +460,9 @@ for (const i of americaZones) {
 }
 for (const i of antarcticaZones) {
 	_zones.push(`${Antarctica}/${i}`)
+}
+for (const i of arcticZones) {
+	_zones.push(`${Arctic}/${i}`)
 }
 for (const i of asiaZones) {
 	_zones.push(`${Asia}/${i}`)
