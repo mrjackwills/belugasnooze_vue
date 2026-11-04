@@ -7,9 +7,9 @@
 						class='elevation-0 '
 						:color='buttonColor'
 						:disabled='loading && piInit'
-						:outlined='expandedSettings'
 						rounded
 						size='large'
+						variant='flat'
 						@click='showSettings'
 					>
 						<v-icon class='mr-1' color='white' :icon='buttonIcon' style='vertical-align: middle;' />
