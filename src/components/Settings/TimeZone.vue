@@ -5,7 +5,6 @@
 				<v-btn
 					class='fab-fix elevation-0'
 					:color='infoColor'
-					:dark='!loading'
 					:disabled='localLoading || loading'
 					min-width='30vw'
 					rounded
@@ -48,7 +47,6 @@
 								color='primary'
 								density='compact'
 								:disabled='!piOnline || localLoading'
-								item-text='text'
 								item-value='value'
 								:items='computedCity'
 								label='City'
@@ -65,7 +63,6 @@
 									<v-btn
 										class='elevation-0'
 										color='red'
-										:dark='!localLoading'
 										:disabled='localLoading'
 										rounded
 										:size='mobile ? `small` : `default`'
@@ -91,12 +88,12 @@
 										:disabled='localLoading || !timeZoneCity'
 										rounded
 										:size='mobile ? `small` : `default`'
-										:variant='!updateDisabled ? "outlined" : "flat"'
+										:variant='!updateReady ? "outlined" : "flat"'
 										@click='setTimeZone'
 									>
 										<v-icon
 											class='mr-1'
-											:color='!updateDisabled ? "black" : "white"'
+											:color='!updateReady ? "black" : "white"'
 											:icon='mdiUpdate'
 											style='vertical-align: middle;'
 										/>
@@ -133,10 +130,10 @@ onUnmounted(() => {
 	clearTimeout(timezoneTimeout.value);
 	[timeZoneRegion.value, timeZoneCity.value] = [undefined, undefined]
 })
-const updateColor = computed(() => updateDisabled.value
+const updateColor = computed(() => updateReady.value
 	? 'text-white'
 	: 'text-black')
-const updateDisabled = computed(() => localLoading.value || timeZoneCity.value)
+const updateReady = computed(() => localLoading.value || timeZoneCity.value)
 const infoColor = computed(() => visible.value
 	? 'danger'
 	: 'black')
@@ -152,7 +149,7 @@ const computedCity = computed((): Array<TComputedCity> => {
 	const data = []
 	for (const i of zones) if (i.startsWith(timeZoneRegion.value)) data.push({
 		value: i,
-		title: i.slice(Math.max(0, timeZoneRegion.value.length + 1)).replace('_', ' '),
+		title: i.slice(Math.max(0, timeZoneRegion.value.length + 1)).replaceAll('_', ' '),
 	})
 	return data
 })
