@@ -38,7 +38,6 @@ export const piStatusModule = defineStore(ModuleName.PiStatus, {
 		},
 		set_online (b: boolean): void {
 			this.online = b
-			this.init = true
 		},
 		set_piAppUptime (nu: number): void {
 			this.piAppUptime = nu

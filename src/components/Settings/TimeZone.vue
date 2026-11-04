@@ -180,6 +180,10 @@ const timeZoneRegion: Ref<su> = ref(undefined)
 const timezoneTimeout = ref(0)
 const visible = ref(false)
 
+watch(timeZoneRegion, () => {
+	timeZoneCity.value = undefined
+})
+
 function setTimeZone (): void {
 	if (!timeZoneCity.value || loading.value) return;
 	[localLoading.value, loading.value] = [true, true]
