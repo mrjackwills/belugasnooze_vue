@@ -8,9 +8,11 @@ class CreateWs {
 	}
 
 	openWs (token: string): void {
-		if (userModule().authenticated) {
-			this.ws = new WebSocket(`${env.domain_wss}/${token}`)
+		if (!userModule().authenticated) {
+			return
 		}
+		this.ws?.close()
+		this.ws = new WebSocket(`${env.domain_wss}/${token}`)
 	}
 }
 
