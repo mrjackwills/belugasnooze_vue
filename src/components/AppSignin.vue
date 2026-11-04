@@ -71,10 +71,13 @@ async function signin (): Promise<void> {
 	if (!password.value) return
 	passwordVisible.value = false
 	loading.value = true
-	const response = await fetchRequests.wsAuth_post(password.value)
-	password.value = ''
-	loading.value = false
-	if (response) snackReset()
+	try {
+		const response = await fetchRequests.wsAuth_post(password.value)
+		if (response) snackReset()
+	} finally {
+		password.value = ''
+		loading.value = false
+	}
 }
 
 </script>
