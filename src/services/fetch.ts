@@ -14,9 +14,11 @@ function wrap (value: any, _context: ClassMethodDecoratorContext) {
 			if (e.message === 'offline') {
 				snackError({ message: 'Server offline' })
 			} else if (e.status === 429) {
-				const p = e.data as ErrorData
-				const converted = Math.ceil(p.data.response / 1000)
-				const message = `too many requests - please try again in ${converted} seconds `
+				const retryAfter = Number((e.data as ErrorData | null)?.data?.response)
+				const seconds = Math.ceil(retryAfter / 1000)
+				const message = Number.isFinite(seconds) && seconds > 0
+					? `too many requests - please try again in ${seconds} seconds`
+					: 'too many requests - please try again later'
 				snackError({ message })
 			} else {
 				snackError({ message: 'unable to connect' })
