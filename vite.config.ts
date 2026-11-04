@@ -39,6 +39,25 @@ const pwaOptions: Partial<VitePWAOptions> = {
 	},
 }
 
+const stores = {
+	alarms: 'alarmModule',
+	light: 'lightModule',
+	loading: 'loadingModule',
+	pagetitle: 'pagetitleModule',
+	piStatus: 'piStatusModule',
+	settings: 'settingsModule',
+	snackbar: 'snackbarModule',
+	user: 'userModule',
+	websocket: 'wsModule',
+} as const
+
+const storeImports = Object.fromEntries(
+	Object.entries(stores).map(([store, module]) => [
+		`@/store/${store}`,
+		[module],
+	]),
+)
+
 // https://vitejs.dev/config/
 export default defineConfig({
 	plugins: [
@@ -55,10 +74,12 @@ export default defineConfig({
 			imports: [
 				'vue',
 				'vue-router',
+				// Explicit store imports; dir scanning misreads Pinia options as exports.
+				storeImports,
 			],
 			dts: 'src/auto-imports.d.ts',
+			dtsMode: 'overwrite',
 			eslintrc: { enabled: true },
-			dirs: ['src/store'],
 			vueTemplate: false,
 		}),
 		Unfonts({
