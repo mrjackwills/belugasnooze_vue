@@ -6,7 +6,6 @@
 
 				<v-chip
 					color='offwhite'
-					outlined
 					pill
 					:ripple='false'
 					text-color='black'
@@ -39,25 +38,27 @@
 import { mdiGithub } from '@mdi/js'
 import { env } from '@/services/env'
 
-const [piStatusStore, userStore] = [piStatusModule(), userModule()]
+const userStore = userModule()
 
 const buildTimeout = ref(0)
 const showBuild = ref(false)
 
-const buildDate = env.build_date
+const buildDate = new Date(env.build_date).toLocaleDateString('en-GB')
 const href = env.homepage
 
 onUnmounted(() => {
 	clearTimeout(buildTimeout.value)
 })
 
-const appVersion = computed(() => piStatusStore.piVersion)
+const appVersion = computed(() => env.app_version)
 const authenticated = computed(() => userStore.authenticated)
 
 function buildInfo (): void {
-	if (!authenticated.value || showBuild.value) return
+	if (!authenticated.value) return
 	showBuild.value = !showBuild.value
 	clearTimeout(buildTimeout.value)
+	buildTimeout.value = 0
+	if (!showBuild.value) return
 	buildTimeout.value = window.setTimeout(() => {
 		showBuild.value = false
 	}, 10_000)
