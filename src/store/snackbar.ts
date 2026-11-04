@@ -7,6 +7,7 @@ export const snackbarModule = defineStore(ModuleName.Snackbar, {
 		icon: '',
 		loading: false,
 		message: '',
+		sequence: 0,
 		timeout: 0,
 		visible: false,
 	}),
@@ -20,6 +21,9 @@ export const snackbarModule = defineStore(ModuleName.Snackbar, {
 		},
 		set_message (value: string) {
 			this.message = value
+		},
+		set_sequence (value: number) {
+			this.sequence = value
 		},
 		set_timeout (value: number) {
 			this.timeout = value

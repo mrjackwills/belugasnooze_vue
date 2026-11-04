@@ -17,6 +17,8 @@
 </template>
 
 <script setup lang="ts">
+import { snackReset } from '@/services/snack'
+
 const snackStore = snackbarModule()
 const loading = computed({
 	get (): boolean {
@@ -60,18 +62,19 @@ const icon = computed(() => snackStore.icon)
 
 function closeSnackbar (): void {
 	visible.value = false
-	snackStore.$reset()
+	snackReset()
 	clearTimeout(timeout.value)
 	timeout.value = 0
 }
 
-watch(visible, i => {
-	if (i && snackTimeout) {
-		timeout.value = window.setTimeout(() => {
-			closeSnackbar()
-		}, snackTimeout.value)
-	}
-})
+watch(() => snackStore.sequence, () => {
+	clearTimeout(timeout.value)
+	timeout.value = 0
+	if (!visible.value || !snackTimeout.value) return
+	timeout.value = window.setTimeout(() => {
+		closeSnackbar()
+	}, snackTimeout.value)
+}, { immediate: true })
 </script>
 
 <style>
