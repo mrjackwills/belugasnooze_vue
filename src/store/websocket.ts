@@ -1,6 +1,7 @@
 /* eslint-disable unicorn/no-this-outside-of-class */
 import type { IWSToServer, TPendingRequest, TReplyName, TWSToServerNames } from '@/types'
 import { defineStore } from 'pinia'
+import { snackError } from '@/services/snack'
 import { ws } from '@/services/ws'
 import { ModuleName } from '@/types'
 
@@ -34,7 +35,12 @@ export const wsModule = defineStore(ModuleName.Websocket, {
 		closeWS (): void {
 			this.set_connected(false)
 			this.clear_pending()
-			ws?.connection?.close()
+			ws.closeWs()
+		},
+
+		handle_socket_down (): void {
+			this.closeWS()
+			userModule().signout()
 		},
 
 		match_reply (reply: TReplyName, cached?: boolean): boolean {
@@ -46,35 +52,48 @@ export const wsModule = defineStore(ModuleName.Websocket, {
 			return cached === true
 		},
 
-		openWS (password: string): void {
-			const user_store = userModule()
-			if (!user_store.authenticated) {
-				return
+		openWS (token: string): void {
+			try {
+				ws.openWs(token, {
+					open: () => {
+						userModule().set_authenticated(true)
+						this.set_connected(true)
+					},
+					close: () => this.handle_socket_down(),
+					error: () => this.handle_socket_down(),
+				})
+			} catch (error) {
+				this.closeWS()
+				userModule().signout()
+				throw error
 			}
-			ws.openWs(password)
-			ws.connection?.addEventListener('open', () => {
-				this.set_connected(true)
-			})
 		},
 
 		send (data: IWSToServer): number {
 			const connection = ws?.connection
-			if (!connection) {
+			if (!connection || connection.readyState !== WebSocket.OPEN) {
+				snackError({ message: 'connection not ready' })
+				return 0
+			}
+			try {
+				connection.send(JSON.stringify({ data, unique: true }))
+			} catch (error) {
+				// eslint-disable-next-line no-console
+				console.error('ws send failed', error)
+				snackError({ message: 'unable to send command' })
 				return 0
 			}
 			const reply = reply_for_command(data.name)
-			let requestId = 0
-			if (reply) {
-				this.nextRequestId += 1
-				requestId = this.nextRequestId
-				this.pending.push({
-					id: requestId,
-					name: data.name,
-					reply,
-				})
+			if (!reply) {
+				return 0
 			}
-			connection.send(JSON.stringify({ data, unique: true }))
-			return requestId
+			this.nextRequestId += 1
+			this.pending.push({
+				id: this.nextRequestId,
+				name: data.name,
+				reply,
+			})
+			return this.nextRequestId
 		},
 
 		set_connected (value: boolean) {

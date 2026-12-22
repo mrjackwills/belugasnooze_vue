@@ -61,32 +61,28 @@ function onMessage (event: MessageEvent): void {
 	}))
 }
 
-function onSocketDown (): void {
-	wsStore.closeWS()
-	userStore.signout()
-}
-
 function addHandlers (): void {
 	removeHandlers()
 	const connection = ws.connection
 	if (!connection) return
 	handlersOn = connection
 	connection.addEventListener('message', onMessage)
-	connection.addEventListener('close', onSocketDown)
-	connection.addEventListener('error', onSocketDown)
 }
 
 function removeHandlers (): void {
 	if (!handlersOn) return
 	handlersOn.removeEventListener('message', onMessage)
-	handlersOn.removeEventListener('close', onSocketDown)
-	handlersOn.removeEventListener('error', onSocketDown)
 	handlersOn = undefined
 }
 
 function send_init (): void {
-	wsStore.send({ name: 'status' })
-	wsStore.send({ name: 'led_status' })
+	try {
+		wsStore.send({ name: 'status' })
+		wsStore.send({ name: 'led_status' })
+	} catch (error) {
+		// eslint-disable-next-line no-console
+		console.error('send_init failed', error)
+	}
 }
 
 function clearTimers (): void {

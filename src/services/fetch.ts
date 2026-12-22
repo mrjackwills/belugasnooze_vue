@@ -49,8 +49,7 @@ class FetchRequests {
 		})
 		if (data && data.response) {
 			snackReset()
-			userModule().set_authenticated(true)
-			wsModule().openWS(data?.response)
+			wsModule().openWS(data.response)
 			return true
 		}
 		return false
