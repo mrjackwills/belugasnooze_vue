@@ -107,7 +107,7 @@ function initCheck (): void {
 
 function setPiTime (): void {
 	clearInterval(piTimeInterval.value)
-	if (!piTime.value || piTime.value.error) return
+	if (!piStatusStore.init || !piTime.value || piTime.value.error) return
 	piTimeInterval.value = window.setInterval(() => {
 		piStatusModule().increment_timers()
 		piTime.value.seconds = Number(piTime.value.seconds) + 1
@@ -181,14 +181,17 @@ function wsDataHandler (message: TWSFromPi): void {
 			const formattedTimeAndTimeZone = cacheTime(message.data.data.time_zone)
 			piStatusStore.set_internalIp(message.data.data.internal_ip)
 			piStatusStore.set_piVersion(message.data.data.version)
-			piStatusStore.set_piAppUptime(message.data.data.uptime_app)
-			piStatusStore.set_piUptime(message.data.data.uptime)
+			piStatusStore.set_counters(
+				message.data.data.connected_for,
+				message.data.data.uptime_app,
+				message.data.data.uptime,
+				message.data.data.timestamp,
+			)
 			piStatusStore.set_time(formattedTimeAndTimeZone.time)
 			piStatusStore.set_timeZone(message.data.data.time_zone)
 			piStatusStore.set_timezones(message.data.data.timezones)
-			piStatusStore.set_connectedFor(message.data.data.connected_for)
-			setPiTime()
 			piStatusStore.set_init(true)
+			setPiTime()
 			alarmStore.set_alarms(message.data.data.alarms)
 			break
 		}
@@ -212,7 +215,6 @@ watch(ws_connected, i => {
 	if (!i) return
 	addHandlers()
 	send_init()
-	setPiTime()
 }, { immediate: true })
 
 </script>

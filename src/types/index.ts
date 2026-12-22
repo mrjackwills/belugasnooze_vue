@@ -51,7 +51,7 @@ export type TAlarmId = { alarm_id: number }
 
 export type TAllAlarms = Array<TDbAlarms>
 
-export type TPiStatus = Record<'internal_ip' | 'version' | 'time_zone', string> & Record<'uptime' | 'uptime_app' | 'connected_for', number> & { timezones: Array<string> }
+export type TPiStatus = Record<'internal_ip' | 'version' | 'time_zone', string> & Record<'uptime' | 'uptime_app' | 'connected_for' | 'timestamp', number> & { timezones: Array<string> }
 
 export type TStatusAndAlarms = TPiStatus & { alarms: TAllAlarms }
 
