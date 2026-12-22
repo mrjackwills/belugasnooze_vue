@@ -8,6 +8,14 @@ type TBaseNames = TSendName | 'offline'
 type TWSToServerNames = TBaseNames | 'add_alarm' | 'delete_all' | 'delete_one' | 'light' | 'restart' | 'time_zone'
 type TDayHourMinute = THourMinute & { day: number }
 type TEmitName = 'delete_one' | 'delete_all'
+export type TReplyName = 'led_status' | 'status'
+
+export type TPendingRequest = {
+	id: number
+	name: TWSToServerNames
+	reply: TReplyName
+}
+
 type TStatus = {
 	name: 'status'
 	data: TStatusAndAlarms
@@ -53,6 +61,7 @@ export type TStatusAndAlarms = TPiStatus & { alarms: TAllAlarms }
 export type TData = {
 	data: TStatus
 	cache?: boolean
+	unique?: boolean | string
 }
 
 export type TError = {

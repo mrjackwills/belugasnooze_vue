@@ -155,6 +155,12 @@ function wsDataHandler (message: TWSFromPi): void {
 		return snackError({ message: message.error.message })
 	}
 	if (!dataGuard(message)) return
+	if (message.data.name === 'status') {
+		wsStore.match_reply('status', message.cache)
+	}
+	if (message.data.name === 'led_status') {
+		wsStore.match_reply('led_status')
+	}
 	switch (message.data.name) {
 		case 'status': {
 			init.value = true

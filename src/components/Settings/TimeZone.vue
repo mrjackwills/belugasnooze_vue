@@ -191,8 +191,7 @@ function setTimeZone (): void {
 		name: 'time_zone',
 		body: { zone: timeZoneCity.value },
 	})
-	timezoneTimeout.value = window.setTimeout(async () => {
-		wsStore.send({ name: 'status' })
+	timezoneTimeout.value = window.setTimeout(() => {
 		visible.value = false
 		clear()
 	}, 500)
