@@ -154,6 +154,9 @@ function wsDataHandler (message: TWSFromPi): void {
 	if (message.data.name === 'status') {
 		wsStore.match_reply('status', message.cache)
 	}
+	if (message.data.name === 'error') {
+		wsStore.match_reply('status', undefined, false)
+	}
 	if (message.data.name === 'led_status') {
 		wsStore.match_reply('led_status')
 	}
@@ -177,6 +180,10 @@ function wsDataHandler (message: TWSFromPi): void {
 		}
 		case 'led_status': {
 			lightStore.set_on(message.data.data.status)
+			break
+		}
+		case 'error': {
+			snackError({ message: message.data.data })
 			break
 		}
 	}

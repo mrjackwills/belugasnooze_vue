@@ -139,11 +139,10 @@
 <script setup lang='ts'>
 import type { su } from '@/types'
 import type { Ref } from 'vue'
-import { mdiAlarmPlus, mdiAlert, mdiClose, mdiPlus } from '@mdi/js'
+import { mdiAlarmPlus, mdiClose, mdiPlus } from '@mdi/js'
 import { dayOptions } from '@/services/dayOptions'
-import { snackError } from '@/services/snack'
 
-const [alarmStore, piStatusStore, wsStore] = [alarmModule(), piStatusModule(), wsModule()]
+const [piStatusStore, wsStore] = [piStatusModule(), wsModule()]
 
 const buttonColor = computed(() => expandedAdd.value ? 'red' : 'primary')
 const buttonIcon = computed(() => expandedAdd.value ? mdiClose : mdiPlus)
@@ -184,35 +183,29 @@ function expandMethod (): void {
 	clearSelections()
 }
 
-function addAlarm (): void {
+async function addAlarm (): Promise<void> {
+	if (loading.value) return
 	if (!chosenHour.value) messagesHour.value = 'You need to select an hour'
 	if (!chosenMinute.value) messagesMinute.value = 'You need to select an minute'
 	if (daysSelected.value.length === 0) messagesDays.value = 'You need to select an day'
 	if (!chosenHour.value || !chosenMinute.value || daysSelected.value.length === 0) return
 
-	const hour = Number(chosenHour.value)
-	const minute = Number(chosenMinute.value)
-	const alarmClash = alarmStore.get_alarms.some(i =>
-		daysSelected.value.includes(i.day) && i.hour === hour && i.minute === minute,
-	)
-	if (alarmClash) {
-		snackError({
-			message: 'An alarm is already set for that time & day',
-			icon: mdiAlert,
-		})
-		clearSelections()
-	} else {
-		const wsBody = {
+	loading.value = true
+	const requestId = wsStore.send({
+		name: 'add_alarm',
+		body: {
 			hour: Number(chosenHour.value),
 			minute: Number(chosenMinute.value),
 			days: daysSelected.value,
-		}
-		wsStore.send({
-			name: 'add_alarm',
-			body: wsBody,
-		})
-		expandMethod()
+		},
+	})
+	if (!requestId) {
+		loading.value = false
+		return
 	}
+	const success = await wsStore.wait_for_reply(requestId)
+	loading.value = false
+	if (success) expandMethod()
 }
 
 watch(chosenHour, i => {

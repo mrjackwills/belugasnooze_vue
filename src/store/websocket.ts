@@ -29,6 +29,9 @@ export const wsModule = defineStore(ModuleName.Websocket, {
 	actions: {
 
 		clear_pending (): void {
+			for (const item of this.pending) {
+				item.resolve?.(false)
+			}
 			this.pending = []
 		},
 
@@ -43,13 +46,25 @@ export const wsModule = defineStore(ModuleName.Websocket, {
 			userModule().signout()
 		},
 
-		match_reply (reply: TReplyName, cached?: boolean): boolean {
+		match_reply (reply: TReplyName, cached?: boolean, success = true): boolean {
 			const index = this.pending.findIndex(i => i.reply === reply)
 			if (index !== -1) {
-				this.pending.splice(index, 1)
+				const [entry] = this.pending.splice(index, 1)
+				entry.resolve?.(success)
 				return true
 			}
-			return cached === true
+			return success && cached === true
+		},
+
+		wait_for_reply (requestId: number): Promise<boolean> {
+			return new Promise(resolve => {
+				const entry = this.pending.find(i => i.id === requestId)
+				if (!entry) {
+					resolve(false)
+					return
+				}
+				entry.resolve = resolve
+			})
 		},
 
 		openWS (token: string): void {

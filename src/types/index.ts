@@ -14,6 +14,7 @@ export type TPendingRequest = {
 	id: number
 	name: TWSToServerNames
 	reply: TReplyName
+	resolve?: (success: boolean) => void
 }
 
 type TStatus = {
@@ -22,6 +23,9 @@ type TStatus = {
 } | {
 	name: 'led_status'
 	data: TLightStatus
+} | {
+	name: 'error'
+	data: string
 }
 
 export type TTime = Record<'hours' | 'minutes' | 'seconds', number | undefined>
