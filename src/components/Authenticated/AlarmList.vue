@@ -26,7 +26,7 @@
 										:icon='mdiCloseCircle'
 										size='small'
 										style='vertical-align: middle;'
-										@click='sender({ name: `delete_one`, body: { alarm_id: item.alarm_id } })'
+										@click='sender({ name: "delete_one", body: { alarm_id: item.alarm_id } })'
 									/>
 								</v-col>
 							</v-row>
@@ -60,7 +60,7 @@
 </template>
 
 <script setup lang='ts'>
-import type { TEmitBody } from '@/types'
+import type { IWSToServer } from '@/types'
 import { mdiCloseCircle, mdiDeleteSweep } from '@mdi/js'
 import { numToDay } from '@/services/dayOptions'
 import { zeroPad } from '@/services/zeropad'
@@ -72,7 +72,7 @@ const computedColor = computed(() => piOnline.value ? 'white' : '')
 const color = computed(() => piOnline.value ? 'red' : 'grey')
 const piOnline = computed(() => piStatusStore.online)
 
-function sender (body: TEmitBody): void {
+function sender (body: IWSToServer): void {
 	if (!piOnline.value) return
 	wsStore.send(body)
 }

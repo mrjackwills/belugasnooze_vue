@@ -2,20 +2,12 @@ export type u<T> = T | undefined
 export type su = u<string>
 export type nu = u<number>
 
-type TAlarm = TDayHourMinute
-type TDbAlarms = TAlarm & TAlarmId
-type TBaseNames = TSendName | 'offline'
-type TWSToServerNames = TBaseNames | 'add_alarm' | 'delete_all' | 'delete_one' | 'light' | 'restart' | 'time_zone'
-type TDayHourMinute = THourMinute & { day: number }
-type TEmitName = 'delete_one' | 'delete_all'
+export type TDay = 0 | 1 | 2 | 3 | 4 | 5 | 6
+
 export type TReplyName = 'led_status' | 'status'
 
-export type TPendingRequest = {
-	id: number
-	name: TWSToServerNames
-	reply: TReplyName
-	resolve?: (success: boolean) => void
-}
+type TAlarm = THourMinute & { day: TDay }
+type TDbAlarms = TAlarm & TAlarmId
 
 type TStatus = {
 	name: 'status'
@@ -28,6 +20,13 @@ type TStatus = {
 	data: string
 }
 
+export type TPendingRequest = {
+	id: number
+	name: TWSToServerNames
+	reply: TReplyName
+	resolve?: (success: boolean) => void
+}
+
 export type TTime = Record<'hours' | 'minutes' | 'seconds', number | undefined>
 
 export type TTimeAndTimeZone = {
@@ -35,22 +34,16 @@ export type TTimeAndTimeZone = {
 	timezone: string
 }
 
-export type TEmitBody = {
-	name: TEmitName
-	body?: { alarm_id: number }
-}
-
 export type TSendName = 'status' | 'led_status'
 
 type TLightStatus = { status: boolean }
 type TTimeZone = { zone: string }
 
-export type IWSToServer = {
-	name: TWSToServerNames
-	body?: TLightStatus | TVueAlarm | string | TAlarmId | TTimeZone
-}
+export type IWSToServer = { name: 'status' } | { name: 'led_status' } | { name: 'delete_all' } | { name: 'restart' } | { name: 'add_alarm', body: TVueAlarm } | { name: 'delete_one', body: TAlarmId } | { name: 'light', body: TLightStatus } | { name: 'time_zone', body: TTimeZone }
 
-export type TVueAlarm = THourMinute & { days: Array<number> }
+export type TWSToServerNames = IWSToServer['name']
+
+export type TVueAlarm = THourMinute & { days: Array<TDay> }
 
 export type THourMinute = Record<'hour' | 'minute', number>
 
@@ -94,7 +87,7 @@ export type TComputedIp = Record<'name' | 'class', string> & {
 }
 
 export type TDayOptions = {
-	value: number
+	value: TDay
 	text: string
 }
 
