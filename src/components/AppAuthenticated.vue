@@ -107,7 +107,7 @@ function initCheck (): void {
 
 function setPiTime (): void {
 	clearInterval(piTimeInterval.value)
-	if (!piTime.value) return
+	if (!piTime.value || piTime.value.error) return
 	piTimeInterval.value = window.setInterval(() => {
 		piStatusModule().increment_timers()
 		piTime.value.seconds = Number(piTime.value.seconds) + 1
@@ -131,15 +131,28 @@ function cacheTime (timezone: string): TTimeAndTimeZone {
 		second: 'numeric',
 		hour12: false,
 	}
-	const tempDate = new Intl.DateTimeFormat('en-GB', tzOptions)
-	const formattedDate = tempDate.format(new Date())
-	return {
-		time: {
-			hours: Number(formattedDate.toString().slice(0, 2)),
-			minutes: Number(formattedDate.toString().slice(3, 5)),
-			seconds: Number(formattedDate.toString().slice(6, 8)),
-		},
-		timezone,
+	try {
+		const tempDate = new Intl.DateTimeFormat('en-GB', tzOptions)
+		const formattedDate = tempDate.format(new Date())
+		return {
+			time: {
+				hours: Number(formattedDate.toString().slice(0, 2)),
+				minutes: Number(formattedDate.toString().slice(3, 5)),
+				seconds: Number(formattedDate.toString().slice(6, 8)),
+			},
+			timezone,
+		}
+	} catch {
+		snackError({ message: `unsupported timezone: ${timezone}` })
+		return {
+			time: {
+				hours: undefined,
+				minutes: undefined,
+				seconds: undefined,
+				error: `unsupported timezone: ${timezone}`,
+			},
+			timezone,
+		}
 	}
 }
 
@@ -172,6 +185,7 @@ function wsDataHandler (message: TWSFromPi): void {
 			piStatusStore.set_piUptime(message.data.data.uptime)
 			piStatusStore.set_time(formattedTimeAndTimeZone.time)
 			piStatusStore.set_timeZone(message.data.data.time_zone)
+			piStatusStore.set_timezones(message.data.data.timezones)
 			piStatusStore.set_connectedFor(message.data.data.connected_for)
 			setPiTime()
 			piStatusStore.set_init(true)

@@ -9,6 +9,7 @@ export const piStatusModule = defineStore(ModuleName.PiStatus, {
 		init: false,
 		internalIp: '',
 		online: false,
+		timezones: [] as Array<string>,
 		connectedFor: 0,
 		piAppUptime: 0,
 		piUptime: 0,
@@ -53,6 +54,9 @@ export const piStatusModule = defineStore(ModuleName.PiStatus, {
 		},
 		set_timeZone (t: string): void {
 			this.timeZone = t
+		},
+		set_timezones (zones: Array<string>): void {
+			this.timezones = zones
 		},
 	},
 })

@@ -27,7 +27,7 @@ export type TPendingRequest = {
 	resolve?: (success: boolean) => void
 }
 
-export type TTime = Record<'hours' | 'minutes' | 'seconds', number | undefined>
+export type TTime = Record<'hours' | 'minutes' | 'seconds', number | undefined> & { error?: string }
 
 export type TTimeAndTimeZone = {
 	time: TTime
@@ -51,7 +51,7 @@ export type TAlarmId = { alarm_id: number }
 
 export type TAllAlarms = Array<TDbAlarms>
 
-export type TPiStatus = Record<'internal_ip' | 'version' | 'time_zone', string> & Record<'uptime' | 'uptime_app' | 'connected_for', number>
+export type TPiStatus = Record<'internal_ip' | 'version' | 'time_zone', string> & Record<'uptime' | 'uptime_app' | 'connected_for', number> & { timezones: Array<string> }
 
 export type TStatusAndAlarms = TPiStatus & { alarms: TAllAlarms }
 

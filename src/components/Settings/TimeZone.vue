@@ -121,7 +121,7 @@ import {
 } from '@mdi/js'
 import { useDisplay } from 'vuetify'
 
-import { parents, zones } from '@/services/tz'
+import { timezoneCities, timezoneParents } from '@/services/tz'
 
 const { mobile } = useDisplay()
 const [loadingStore, piStatusStore, wsStore] = [loadingModule(), piStatusModule(), wsModule()]
@@ -141,17 +141,19 @@ const computedInfoIcon = computed(() => visible.value
 	? mdiChevronUp
 	: mdiChevronDown)
 
-const computedTimeZone = computed(() => timeZoneCity.value
-	? new Date().toLocaleString('en-GB', { timeZone: timeZoneCity.value })
-	: '')
+const computedTimeZone = computed(() => {
+	if (!timeZoneCity.value) return ''
+	try {
+		return new Date().toLocaleString('en-GB', { timeZone: timeZoneCity.value })
+	} catch {
+		return 'unsupported timezone'
+	}
+})
+const timezones = computed(() => piStatusStore.timezones)
+const parents = computed(() => timezoneParents(timezones.value))
 const computedCity = computed((): Array<TComputedCity> => {
 	if (!timeZoneRegion.value) return []
-	const data = []
-	for (const i of zones) if (i.startsWith(timeZoneRegion.value)) data.push({
-		value: i,
-		title: i.slice(Math.max(0, timeZoneRegion.value.length + 1)).replaceAll('_', ' '),
-	})
-	return data
+	return timezoneCities(timezones.value, timeZoneRegion.value)
 })
 
 const computedTimezoneText = computed(() => timeZoneRegion.value

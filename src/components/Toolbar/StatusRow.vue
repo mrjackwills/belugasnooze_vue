@@ -1,6 +1,14 @@
 <template>
-	<section v-if='piTimeValid && piInit'>
-		<v-row class='align-center mr-2 justify-center'>
+	<section v-if='piInit'>
+		<v-row v-if='piTime.error' class='align-center mr-2 justify-center'>
+			<v-col class='pa-0' cols='auto'>
+				<span class='text-white font-weight-medium' :class='[computedFontSize, computedTextColor]'>
+					{{ piTime.error }}
+				</span>
+			</v-col>
+		</v-row>
+
+		<v-row v-else-if='piTimeValid' class='align-center mr-2 justify-center'>
 			<v-col class='pa-0' cols='auto'>
 				<div>
 					<span
