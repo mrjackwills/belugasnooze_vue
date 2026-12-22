@@ -45,7 +45,6 @@ const piTime = computed({
 		piStatusStore.set_time(s)
 	},
 })
-const ws_connected = computed(() => wsStore.connected)
 
 const init = ref(false)
 const initCount = ref(0)
@@ -104,7 +103,7 @@ function clearTimers (): void {
 function initCheck (): void {
 	initCount.value++
 	initTimeout.value = window.setTimeout(() => {
-		if (init.value) clearInterval(initTimeout.value)
+		if (init.value) clearTimeout(initTimeout.value)
 		else if (initCount.value < 4) {
 			send_init()
 			initCheck()
@@ -118,9 +117,9 @@ function initCheck (): void {
 
 function setPiTime (): void {
 	clearInterval(piTimeInterval.value)
-	if (!piStatusStore.init || !piTime.value || piTime.value.error) return
+	if (!piStatusStore.init || piTime.value.error) return
 	piTimeInterval.value = window.setInterval(() => {
-		piStatusModule().increment_timers()
+		piStatusStore.increment_timers()
 		piTime.value.seconds = Number(piTime.value.seconds) + 1
 		if (piTime.value.seconds === 60) {
 			piTime.value.seconds = 0
@@ -322,6 +321,8 @@ function wsDataHandler (message: TWSFromPi): void {
 			piStatusStore.set_timeZone(dataMessage.data.data.time_zone)
 			piStatusStore.set_timezones(dataMessage.data.data.timezones)
 			piStatusStore.set_init(true)
+			clearTimeout(initTimeout.value)
+			initTimeout.value = 0
 			setPiTime()
 			alarmStore.set_alarms(dataMessage.data.data.alarms)
 			break
@@ -339,13 +340,8 @@ function wsDataHandler (message: TWSFromPi): void {
 
 onMounted(() => {
 	addHandlers()
+	send_init()
 	initCheck()
 })
-
-watch(ws_connected, i => {
-	if (!i) return
-	addHandlers()
-	send_init()
-}, { immediate: true })
 
 </script>

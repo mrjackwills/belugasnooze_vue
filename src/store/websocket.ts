@@ -22,6 +22,7 @@ export const wsModule = defineStore(ModuleName.Websocket, {
 
 	state: () => ({
 		connected: false,
+		intentionalClose: false,
 		nextRequestId: 0,
 		pending: [] as Array<TPendingRequest>,
 	}),
@@ -36,12 +37,17 @@ export const wsModule = defineStore(ModuleName.Websocket, {
 		},
 
 		closeWS (): void {
+			this.intentionalClose = true
 			this.set_connected(false)
 			this.clear_pending()
 			ws.closeWs()
 		},
 
 		handle_socket_down (): void {
+			if (this.intentionalClose) {
+				this.intentionalClose = false
+				return
+			}
 			this.closeWS()
 			userModule().signout()
 		},
@@ -68,9 +74,11 @@ export const wsModule = defineStore(ModuleName.Websocket, {
 		},
 
 		openWS (token: string): void {
+			this.intentionalClose = false
 			try {
 				ws.openWs(token, {
 					open: () => {
+						this.intentionalClose = false
 						userModule().set_authenticated(true)
 						this.set_connected(true)
 					},
