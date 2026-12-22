@@ -2,13 +2,13 @@ import { env } from '@/services/env'
 
 type WsHandlers = {
 	open: () => void
-	close: () => void
+	close: (event: CloseEvent) => void
 	error: () => void
 }
 
 class CreateWs {
 	ws?: WebSocket
-	#abort?: AbortController
+	#handlers?: WsHandlers
 
 	get connection (): undefined | WebSocket {
 		return userModule().authenticated ? this.ws : undefined
@@ -21,13 +21,12 @@ class CreateWs {
 		old?.close()
 
 		const connection = new WebSocket(`${env.domain_wss}/${token}`)
-		const abort = new AbortController()
 		this.ws = connection
-		this.#abort = abort
+		this.#handlers = handlers
 
-		connection.addEventListener('open', handlers.open, { signal: abort.signal })
-		connection.addEventListener('close', handlers.close, { signal: abort.signal })
-		connection.addEventListener('error', handlers.error, { signal: abort.signal })
+		connection.addEventListener('open', handlers.open)
+		connection.addEventListener('close', handlers.close)
+		connection.addEventListener('error', handlers.error)
 	}
 
 	closeWs (): void {
@@ -38,8 +37,13 @@ class CreateWs {
 	}
 
 	#detach (): void {
-		this.#abort?.abort()
-		this.#abort = undefined
+		if (!this.ws || !this.#handlers) {
+			return
+		}
+		this.ws.removeEventListener('open', this.#handlers.open)
+		this.ws.removeEventListener('close', this.#handlers.close)
+		this.ws.removeEventListener('error', this.#handlers.error)
+		this.#handlers = undefined
 	}
 }
 

@@ -3,7 +3,7 @@
 		<v-row class='align-center ma-0 pa-0 justify-center'>
 			<v-col class='ma-0 pa-0' cols='11' lg='6' md='8'>
 				<v-card-text>
-					<v-form method='post' @submit.prevent>
+					<v-form method='post' @submit.prevent='signin'>
 						<v-text-field
 							id='password'
 							v-model='password'
@@ -16,7 +16,6 @@
 							:type='fieldType'
 							variant='outlined'
 							@click:append-inner='appendClick'
-							@keydown.enter='signin'
 						/>
 					</v-form>
 				</v-card-text>
@@ -29,6 +28,7 @@
 					class='elevation-0 font-weight-bold'
 					color='primary'
 					:disabled='buttonDisabled'
+					type='submit'
 					:variant='buttonDisabled ? "outlined" : "flat"'
 					@click='signin'
 				>
@@ -48,6 +48,7 @@ const loadingStore = loadingModule()
 
 const password = ref('')
 const passwordVisible = ref(false)
+const errorMessage = ref('')
 
 const appendIcon = computed(() => passwordVisible.value ? mdiEyeOff : mdiEye)
 const buttonDisabled = computed(() => loading.value || !password.value)
@@ -68,12 +69,15 @@ function appendClick (): void {
 }
 
 async function signin (): Promise<void> {
-	if (!password.value) return
+	if (!password.value || loading.value) return
+	errorMessage.value = ''
 	passwordVisible.value = false
 	loading.value = true
 	try {
 		const response = await fetchRequests.wsAuth_post(password.value)
-		if (response) snackReset()
+		if (response) {
+			snackReset()
+		}
 	} finally {
 		password.value = ''
 		loading.value = false

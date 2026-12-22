@@ -24,6 +24,8 @@ function wrap (value: any, _context: ClassMethodDecoratorContext) {
 				snackError({ message: 'Server offline' })
 			} else if (e.status === 429) {
 				snackError({ message: message ?? 'too many requests - please try again later' })
+			} else if (e.status === 400 && !message) {
+				snackError({ message: 'login rejected' })
 			} else {
 				snackError({ message: message ?? 'unable to connect' })
 			}

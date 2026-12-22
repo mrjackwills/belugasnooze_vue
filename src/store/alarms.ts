@@ -9,7 +9,8 @@ export const alarmModule = defineStore(ModuleName.Alarms, {
 
 	getters: {
 		get_alarms (): TAllAlarms {
-			return this.alarms.toSorted((a, b) => a.day - b.day || a.hour - b.hour || a.minute - b.minute)
+			// eslint-disable-next-line unicorn/no-array-sort
+			return this.alarms.slice().sort((a, b) => a.day - b.day || a.hour - b.hour || a.minute - b.minute)
 		},
 	},
 

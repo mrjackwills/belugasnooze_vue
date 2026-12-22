@@ -6,7 +6,8 @@ export function timezoneParents (zones: ReadonlyArray<string>): Array<string> {
 		const slash = zone.indexOf('/')
 		parents.add(slash === -1 ? zone : zone.slice(0, slash))
 	}
-	return [...parents].toSorted((a, b) => a.localeCompare(b))
+	// eslint-disable-next-line unicorn/no-array-sort
+	return [...parents].sort((a, b) => a.localeCompare(b))
 }
 
 export function timezoneCities (zones: ReadonlyArray<string>, parent: string): Array<TComputedCity> {
@@ -17,8 +18,9 @@ export function timezoneCities (zones: ReadonlyArray<string>, parent: string): A
 		if (zoneParent !== parent) {
 			continue
 		}
-		const title = slash === -1 ? zone : zone.slice(slash + 1).replaceAll('_', ' ')
+		const title = slash === -1 ? zone : zone.slice(slash + 1).replace(/_/g, ' ')
 		cities.push({ value: zone, title })
 	}
-	return cities.toSorted((a, b) => a.title.localeCompare(b.title))
+	// eslint-disable-next-line unicorn/no-array-sort
+	return cities.sort((a, b) => a.title.localeCompare(b.title))
 }
