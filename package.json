@@ -1,6 +1,6 @@
 {
   "name": "belugasnooze",
-  "version": "0.3.11",
+  "version": "0.3.12",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -48,5 +48,5 @@
     "vite": "^8.4.6",
     "vue-tsc": "^3.4.5"
   },
-  "buildDate": "Fri 17 2026 July 14:34:36 BST"
+  "buildDate": "Thu 31 2026 December 11:12:54 GMT"
 }
