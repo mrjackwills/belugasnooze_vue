@@ -10,7 +10,6 @@
 			>
 				<v-icon
 					class='mr-2'
-					dark
 					:icon='mdiLogoutVariant'
 					size='small'
 					style='vertical-align: middle;'

@@ -13,20 +13,15 @@
 
 <script setup lang="ts">
 import { useHead } from '@vueuse/head'
-import { registerSW } from 'virtual:pwa-register'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
 import { snackSuccess } from '@/services/snack'
 
-const { updateServiceWorker } = useRegisterSW()
+const { updateServiceWorker } = useRegisterSW({
+	onNeedRefresh () {
+		appUpdate()
+	},
+})
 const store = pagetitleModule()
-
-if ('serviceWorker' in navigator) {
-	registerSW({
-		onNeedRefresh () {
-			appUpdate()
-		},
-	})
-}
 
 const title = computed(() => store.title)
 

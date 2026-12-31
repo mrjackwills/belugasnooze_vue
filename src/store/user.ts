@@ -13,6 +13,7 @@ export const userModule = defineStore(ModuleName.User, {
 		signout () {
 			this.set_authenticated(false)
 			alarmModule().$reset()
+			lightModule().$reset()
 			piStatusModule().$reset()
 			settingsModule().$reset()
 		},

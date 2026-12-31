@@ -5,7 +5,6 @@
 				<v-btn
 					class='fab-fix elevation-0'
 					:color='infoColor'
-					:dark='!loading'
 					:disabled='localLoading || loading'
 					min-width='30vw'
 					rounded
@@ -48,7 +47,6 @@
 								color='primary'
 								density='compact'
 								:disabled='!piOnline || localLoading'
-								item-text='text'
 								item-value='value'
 								:items='computedCity'
 								label='City'
@@ -65,7 +63,6 @@
 									<v-btn
 										class='elevation-0'
 										color='red'
-										:dark='!localLoading'
 										:disabled='localLoading'
 										rounded
 										:size='mobile ? `small` : `default`'
@@ -91,12 +88,12 @@
 										:disabled='localLoading || !timeZoneCity'
 										rounded
 										:size='mobile ? `small` : `default`'
-										:variant='!updateDisabled ? "outlined" : "flat"'
+										:variant='!updateReady ? "outlined" : "flat"'
 										@click='setTimeZone'
 									>
 										<v-icon
 											class='mr-1'
-											:color='!updateDisabled ? "black" : "white"'
+											:color='!updateReady ? "black" : "white"'
 											:icon='mdiUpdate'
 											style='vertical-align: middle;'
 										/>
@@ -124,7 +121,7 @@ import {
 } from '@mdi/js'
 import { useDisplay } from 'vuetify'
 
-import { parents, zones } from '@/services/tz'
+import { timezoneCities, timezoneParents } from '@/services/tz'
 
 const { mobile } = useDisplay()
 const [loadingStore, piStatusStore, wsStore] = [loadingModule(), piStatusModule(), wsModule()]
@@ -133,10 +130,10 @@ onUnmounted(() => {
 	clearTimeout(timezoneTimeout.value);
 	[timeZoneRegion.value, timeZoneCity.value] = [undefined, undefined]
 })
-const updateColor = computed(() => updateDisabled.value
+const updateColor = computed(() => updateReady.value
 	? 'text-white'
 	: 'text-black')
-const updateDisabled = computed(() => localLoading.value || timeZoneCity.value)
+const updateReady = computed(() => localLoading.value || timeZoneCity.value)
 const infoColor = computed(() => visible.value
 	? 'danger'
 	: 'black')
@@ -144,17 +141,19 @@ const computedInfoIcon = computed(() => visible.value
 	? mdiChevronUp
 	: mdiChevronDown)
 
-const computedTimeZone = computed(() => timeZoneCity.value
-	? new Date().toLocaleString('en-GB', { timeZone: timeZoneCity.value })
-	: '')
+const computedTimeZone = computed(() => {
+	if (!timeZoneCity.value) return ''
+	try {
+		return new Date().toLocaleString('en-GB', { timeZone: timeZoneCity.value })
+	} catch {
+		return 'unsupported timezone'
+	}
+})
+const timezones = computed(() => piStatusStore.timezones)
+const parents = computed(() => timezoneParents(timezones.value))
 const computedCity = computed((): Array<TComputedCity> => {
 	if (!timeZoneRegion.value) return []
-	const data = []
-	for (const i of zones) if (i.startsWith(timeZoneRegion.value)) data.push({
-		value: i,
-		title: i.slice(Math.max(0, timeZoneRegion.value.length + 1)).replace('_', ' '),
-	})
-	return data
+	return timezoneCities(timezones.value, timeZoneRegion.value)
 })
 
 const computedTimezoneText = computed(() => timeZoneRegion.value
@@ -183,6 +182,10 @@ const timeZoneRegion: Ref<su> = ref(undefined)
 const timezoneTimeout = ref(0)
 const visible = ref(false)
 
+watch(timeZoneRegion, () => {
+	timeZoneCity.value = undefined
+})
+
 function setTimeZone (): void {
 	if (!timeZoneCity.value || loading.value) return;
 	[localLoading.value, loading.value] = [true, true]
@@ -190,8 +193,7 @@ function setTimeZone (): void {
 		name: 'time_zone',
 		body: { zone: timeZoneCity.value },
 	})
-	timezoneTimeout.value = window.setTimeout(async () => {
-		wsStore.send({ name: 'status' })
+	timezoneTimeout.value = window.setTimeout(() => {
 		visible.value = false
 		clear()
 	}, 500)

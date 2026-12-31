@@ -5,7 +5,6 @@
 				<v-btn
 					class='fab-fix elevation-0'
 					:color='infoColor'
-					:dark='!loading'
 					:disabled='loading'
 					min-width='30vw'
 					rounded

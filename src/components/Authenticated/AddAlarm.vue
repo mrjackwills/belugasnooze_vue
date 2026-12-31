@@ -5,9 +5,7 @@
 				<v-btn
 					class='elevation-0'
 					:color='buttonColor'
-					:dark='expandedAdd'
 					:disabled='loading && piInit || !piOnline && piInit'
-					:outlined='expandedAdd'
 					rounded
 					size='large'
 					:variant='expandedAdd ? "outlined" : "flat"'
@@ -82,7 +80,7 @@
 									:disabled='loading'
 									rounded
 									size='small'
-									@click='daysSelected = [0, 1, 2, 3, 4, 5, 6]'
+									@click='daysSelected = dayValues'
 								>
 									<span class='text-white'>all</span>
 								</v-btn>
@@ -91,7 +89,6 @@
 									v-else
 									class='elevation-0 text-white'
 									color='secondary'
-									dark
 									:disabled='loading'
 									rounded
 									size='small'
@@ -140,13 +137,12 @@
 </template>
 
 <script setup lang='ts'>
-import type { su } from '@/types'
+import type { su, TDay } from '@/types'
 import type { Ref } from 'vue'
-import { mdiAlarmPlus, mdiAlert, mdiClose, mdiPlus } from '@mdi/js'
-import { dayOptions } from '@/services/dayOptions'
-import { snackError } from '@/services/snack'
+import { mdiAlarmPlus, mdiClose, mdiPlus } from '@mdi/js'
+import { dayOptions, dayValues } from '@/services/dayOptions'
 
-const [alarmStore, piStatusStore, wsStore] = [alarmModule(), piStatusModule(), wsModule()]
+const [piStatusStore, wsStore] = [piStatusModule(), wsModule()]
 
 const buttonColor = computed(() => expandedAdd.value ? 'red' : 'primary')
 const buttonIcon = computed(() => expandedAdd.value ? mdiClose : mdiPlus)
@@ -167,7 +163,7 @@ const piOnline = computed(() => piStatusStore.online)
 const chosenHour: Ref<su> = ref(undefined)
 const chosenMinute: Ref<su> = ref(undefined)
 const loading = ref(false)
-const daysSelected: Ref<Array<number>> = ref([])
+const daysSelected: Ref<Array<TDay>> = ref([])
 const expandedAdd = ref(false)
 const messagesDays: Ref<su> = ref(undefined)
 const messagesHour: Ref<su> = ref(undefined)
@@ -187,39 +183,29 @@ function expandMethod (): void {
 	clearSelections()
 }
 
-function addAlarm (): void {
-	let alarmClash = false
+async function addAlarm (): Promise<void> {
+	if (loading.value) return
 	if (!chosenHour.value) messagesHour.value = 'You need to select an hour'
 	if (!chosenMinute.value) messagesMinute.value = 'You need to select an minute'
 	if (daysSelected.value.length === 0) messagesDays.value = 'You need to select an day'
 	if (!chosenHour.value || !chosenMinute.value || daysSelected.value.length === 0) return
 
-	const current = alarmStore.get_alarms
-	if (current) {
-		for (const day of daysSelected.value) {
-			const a = current.findIndex(i => i.day === day && i.hour === Number(chosenHour) && i.minute === Number(chosenMinute))
-			if (a !== -1) alarmClash = true
-			break
-		}
-	}
-	if (alarmClash) {
-		snackError({
-			message: 'An alarm is already set for that time & day',
-			icon: mdiAlert,
-		})
-		clearSelections()
-	} else {
-		const wsBody = {
+	loading.value = true
+	const requestId = wsStore.send({
+		name: 'add_alarm',
+		body: {
 			hour: Number(chosenHour.value),
 			minute: Number(chosenMinute.value),
 			days: daysSelected.value,
-		}
-		wsStore.send({
-			name: 'add_alarm',
-			body: wsBody,
-		})
-		expandMethod()
+		},
+	})
+	if (!requestId) {
+		loading.value = false
+		return
 	}
+	const success = await wsStore.wait_for_reply(requestId)
+	loading.value = false
+	if (success) expandMethod()
 }
 
 watch(chosenHour, i => {

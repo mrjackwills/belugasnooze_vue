@@ -32,11 +32,11 @@
 
 1) <a href='https://www.staticpi.com/' target='_blank' rel='noopener noreferrer'>staticPi</a> - the simple and secure messaging service
 
-File that are required by Beluga Snooze
+Files that are required by Beluga Snooze
 | file | reason |
 |---|---|
 |```./.env.development```	| development environmental variables|
-|```./.env.development```	| productions environmental variables|
+|```./.env.production```	| production environmental variables|
 
 ### Development
 ---
@@ -45,4 +45,4 @@ File that are required by Beluga Snooze
 
 ### Build step
 ---
-```node build``` or ```npm run build```
+```npm run build```
