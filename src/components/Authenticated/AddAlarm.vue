@@ -80,7 +80,7 @@
 									:disabled='loading'
 									rounded
 									size='small'
-									@click='daysSelected = [0, 1, 2, 3, 4, 5, 6]'
+									@click='daysSelected = dayValues'
 								>
 									<span class='text-white'>all</span>
 								</v-btn>
@@ -137,10 +137,10 @@
 </template>
 
 <script setup lang='ts'>
-import type { su } from '@/types'
+import type { su, TDay } from '@/types'
 import type { Ref } from 'vue'
 import { mdiAlarmPlus, mdiClose, mdiPlus } from '@mdi/js'
-import { dayOptions } from '@/services/dayOptions'
+import { dayOptions, dayValues } from '@/services/dayOptions'
 
 const [piStatusStore, wsStore] = [piStatusModule(), wsModule()]
 
@@ -163,7 +163,7 @@ const piOnline = computed(() => piStatusStore.online)
 const chosenHour: Ref<su> = ref(undefined)
 const chosenMinute: Ref<su> = ref(undefined)
 const loading = ref(false)
-const daysSelected: Ref<Array<number>> = ref([])
+const daysSelected: Ref<Array<TDay>> = ref([])
 const expandedAdd = ref(false)
 const messagesDays: Ref<su> = ref(undefined)
 const messagesHour: Ref<su> = ref(undefined)

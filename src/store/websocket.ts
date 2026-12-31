@@ -22,6 +22,8 @@ export const wsModule = defineStore(ModuleName.Websocket, {
 
 	state: () => ({
 		connected: false,
+		intentionalClose: false,
+		connectTimeout: 0,
 		nextRequestId: 0,
 		pending: [] as Array<TPendingRequest>,
 	}),
@@ -36,13 +38,27 @@ export const wsModule = defineStore(ModuleName.Websocket, {
 		},
 
 		closeWS (): void {
+			this.intentionalClose = true
+			this.clear_connect_timeout()
 			this.set_connected(false)
 			this.clear_pending()
 			ws.closeWs()
 		},
 
-		handle_socket_down (): void {
+		clear_connect_timeout (): void {
+			clearTimeout(this.connectTimeout)
+			this.connectTimeout = 0
+		},
+
+		handle_socket_down (reason?: string): void {
+			if (this.intentionalClose) {
+				this.intentionalClose = false
+				return
+			}
+			const was_connected = this.connected
 			this.closeWS()
+			const suffix = reason ? ` (${reason})` : ''
+			snackError({ message: was_connected ? `connection lost${suffix}` : `unable to connect to pi${suffix}` })
 			userModule().signout()
 		},
 
@@ -68,15 +84,22 @@ export const wsModule = defineStore(ModuleName.Websocket, {
 		},
 
 		openWS (token: string): void {
+			this.intentionalClose = false
+			this.clear_connect_timeout()
 			try {
 				ws.openWs(token, {
 					open: () => {
+						this.intentionalClose = false
+						this.clear_connect_timeout()
 						userModule().set_authenticated(true)
 						this.set_connected(true)
 					},
-					close: () => this.handle_socket_down(),
-					error: () => this.handle_socket_down(),
+					close: event => this.handle_socket_down(`close ${event.code}${event.reason ? ` ${event.reason}` : ''}`),
+					error: () => this.handle_socket_down('socket error'),
 				})
+				this.connectTimeout = window.setTimeout(() => {
+					this.handle_socket_down('timeout')
+				}, 10_000)
 			} catch (error) {
 				this.closeWS()
 				userModule().signout()

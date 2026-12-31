@@ -1,4 +1,4 @@
-import type { TDayOptions } from '@/types'
+import type { TDay, TDayOptions } from '@/types'
 
 export const dayOptions: ReadonlyArray<TDayOptions> = [
 	{
@@ -37,3 +37,5 @@ export function numToDay (num: number): string {
 	const index = dayOptions.findIndex(i => i.value === data)
 	return dayOptions[index]?.text ?? 'NULL'
 }
+
+export const dayValues: ReadonlyArray<TDay> = dayOptions.map(i => i.value)

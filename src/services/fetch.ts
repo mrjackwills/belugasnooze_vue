@@ -1,7 +1,15 @@
 import { env } from '@/services/env'
 import { snackError, snackReset } from './snack'
 
-type ErrorData = { data: { response: number } }
+type TStaticPiResponse = { response?: unknown }
+
+function responseMessage (data: unknown): string | undefined {
+	if (typeof data !== 'object' || data === null) {
+		return undefined
+	}
+	const response = (data as TStaticPiResponse).response
+	return typeof response === 'string' && response.trim().length > 0 ? response : undefined
+}
 
 function wrap (value: any, _context: ClassMethodDecoratorContext) {
 	const original = value
@@ -11,17 +19,15 @@ function wrap (value: any, _context: ClassMethodDecoratorContext) {
 			return await original.apply(this, args)
 		} catch (error) {
 			const e = error as Error & { status?: number, data?: unknown }
+			const message = responseMessage(e.data)
 			if (e.message === 'offline') {
 				snackError({ message: 'Server offline' })
 			} else if (e.status === 429) {
-				const retryAfter = Number((e.data as ErrorData | null)?.data?.response)
-				const seconds = Math.ceil(retryAfter / 1000)
-				const message = Number.isFinite(seconds) && seconds > 0
-					? `too many requests - please try again in ${seconds} seconds`
-					: 'too many requests - please try again later'
-				snackError({ message })
+				snackError({ message: message ?? 'too many requests - please try again later' })
+			} else if (e.status === 400 && !message) {
+				snackError({ message: 'login rejected' })
 			} else {
-				snackError({ message: 'unable to connect' })
+				snackError({ message: message ?? 'unable to connect' })
 			}
 		}
 	}
